@@ -1,0 +1,21 @@
+{
+  "name": "sistema-ferias",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "mcp": "node gas-fakes-mcp.js",
+    "dev": "node dev-server.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@mcpher/gas-fakes": "^2.3.18",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "body-parser": "^2.2.2",
+    "express": "^5.2.1",
+    "zod": "^4.4.3"
+  }
+}

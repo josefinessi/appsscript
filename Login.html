@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Sistema de Férias Hospitalar</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .login-container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+    }
+    
+    .login-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 40px 30px;
+      text-align: center;
+    }
+    
+    .login-header h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    
+    .login-header p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+    
+    .login-body {
+      padding: 30px;
+    }
+    
+    .tabs {
+      display: flex;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      transition: all 0.3s;
+    }
+    
+    .tab.active {
+      color: #667eea;
+      border-bottom: 2px solid #667eea;
+      margin-bottom: -2px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    
+    .otp-section {
+      display: none;
+    }
+    
+    .otp-section.active {
+      display: block;
+    }
+    
+    .email-section.hidden {
+      display: none;
+    }
+    
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      display: none;
+    }
+    
+    .alert.success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      display: block;
+    }
+    
+    .alert.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      display: block;
+    }
+    
+    .resend-link {
+      text-align: center;
+      margin-top: 16px;
+    }
+    
+    .resend-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    .resend-link a:hover {
+      text-decoration: underline;
+    }
+    
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #ffffff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      color: #6b7280;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    .back-link:hover {
+      color: #667eea;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-header">
+      <h1>🏥 Sistema de Férias</h1>
+      <p>Gestão de Férias Hospitalar</p>
+    </div>
+    
+    <div class="login-body">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('funcionario')">
+          Funcionário
+        </button>
+        <button class="tab" onclick="switchTab('admin')">
+          Administração
+        </button>
+      </div>
+      
+      <div id="alert" class="alert"></div>
+      
+      <!-- Login Funcionário (OTP) -->
+      <form id="formFuncionario">
+        <div class="email-section" id="emailSection">
+          <div class="form-group">
+            <label>Email Corporativo</label>
+            <input 
+              type="email" 
+              id="email" 
+              placeholder="seu.email@hospital.com.br"
+              required
+            >
+          </div>
+          
+          <button type="submit" class="btn btn-primary" id="btnSolicitar">
+            Solicitar Código
+          </button>
+        </div>
+        
+        <div class="otp-section" id="otpSection">
+          <div class="form-group">
+            <label>Código de Acesso</label>
+            <input 
+              type="text" 
+              id="otp" 
+              placeholder="000000"
+              maxlength="6"
+              inputmode="numeric"
+            >
+          </div>
+          
+          <button type="button" class="btn btn-primary" id="btnValidar" onclick="validarOTP()">
+            Acessar Sistema
+          </button>
+          
+          <div class="resend-link">
+            <a onclick="reenviarOTP()">Reenviar código</a>
+          </div>
+          
+          <a class="back-link" onclick="voltarEmail()">← Voltar para email</a>
+        </div>
+      </form>
+      
+      <!-- Login Admin -->
+      <form id="formAdmin" style="display:none;">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="adminEmail" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="adminSenha" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" id="btnLoginAdmin">
+          Entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    var emailAtual = '';
+    var modo = 'funcionario';
+    
+    function switchTab(tab) {
+      modo = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      if (tab === 'funcionario') {
+        document.getElementById('formFuncionario').style.display = 'block';
+        document.getElementById('formAdmin').style.display = 'none';
+      } else {
+        document.getElementById('formFuncionario').style.display = 'none';
+        document.getElementById('formAdmin').style.display = 'block';
+      }
+    }
+    
+    function showAlert(message, type) {
+      var alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = 'alert ' + type;
+      setTimeout(() => alert.className = 'alert', 5000);
+    }
+    
+    function setLoading(btnId, loading) {
+      var btn = document.getElementById(btnId);
+      if (loading) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>Aguarde...';
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = btnId === 'btnSolicitar' ? 'Solicitar Código' : 
+                       btnId === 'btnValidar' ? 'Acessar Sistema' : 'Entrar';
+      }
+    }
+    
+    // Form Funcionário - Solicitar OTP
+    document.getElementById('formFuncionario').addEventListener('submit', function(e) {
+      e.preventDefault();
+      solicitarOTP();
+    });
+    
+    function solicitarOTP() {
+      emailAtual = document.getElementById('email').value.trim();
+      
+      if (!emailAtual) {
+        showAlert('Informe seu email', 'error');
+        return;
+      }
+      
+      setLoading('btnSolicitar', true);
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          setLoading('btnSolicitar', false);
+          showAlert('Código enviado para seu email!', 'success');
+          
+          // Mostrar seção OTP
+          document.getElementById('emailSection').classList.add('hidden');
+          document.getElementById('otpSection').classList.add('active');
+          document.getElementById('otp').focus();
+        })
+        .withFailureHandler(function(error) {
+          setLoading('btnSolicitar', false);
+          showAlert(error.message || 'Erro ao solicitar código', 'error');
+        })
+        .gerarOTP(emailAtual);
+    }
+    
+    function validarOTP() {
+      var otp = document.getElementById('otp').value.trim();
+      
+      if (!otp || otp.length !== 6) {
+        showAlert('Informe o código de 6 dígitos', 'error');
+        return;
+      }
+      
+      setLoading('btnValidar', true);
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          setLoading('btnValidar', false);
+          
+          // Salvar sessão
+          localStorage.setItem('ferias_token', result.token);
+          localStorage.setItem('ferias_usuario', JSON.stringify(result.usuario));
+          
+          showAlert('Login realizado com sucesso!', 'success');
+          
+          // Redirecionar
+          setTimeout(function() {
+            if (result.usuario.perfil === 'funcionario') {
+              window.location.href = '?page=formulario';
+            } else if (result.usuario.perfil === 'chefia') {
+              window.location.href = '?page=painel';
+            } else {
+              window.location.href = '?page=dashboard';
+            }
+          }, 500);
+        })
+        .withFailureHandler(function(error) {
+          setLoading('btnValidar', false);
+          showAlert(error.message || 'Código inválido', 'error');
+        })
+        .validarOTP(emailAtual, otp);
+    }
+    
+    function reenviarOTP() {
+      document.getElementById('otp').value = '';
+      solicitarOTP();
+    }
+    
+    function voltarEmail() {
+      document.getElementById('emailSection').classList.remove('hidden');
+      document.getElementById('otpSection').classList.remove('active');
+      document.getElementById('otp').value = '';
+    }
+    
+    // Form Admin
+    document.getElementById('formAdmin').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      var email = document.getElementById('adminEmail').value.trim();
+      var senha = document.getElementById('adminSenha').value;
+      
+      setLoading('btnLoginAdmin', true);
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          setLoading('btnLoginAdmin', false);
+          localStorage.setItem('ferias_token', result.token);
+          localStorage.setItem('ferias_usuario', JSON.stringify(result.usuario));
+          window.location.href = '?page=dashboard';
+        })
+        .withFailureHandler(function(error) {
+          setLoading('btnLoginAdmin', false);
+          showAlert(error.message || 'Dados incorretos', 'error');
+        })
+        .loginAdmin(email, senha);
+    });
+    
+    // Verificar se já está logado
+    window.onload = function() {
+      var token = localStorage.getItem('ferias_token');
+      var usuario = localStorage.getItem('ferias_usuario');
+      
+      if (token && usuario) {
+        usuario = JSON.parse(usuario);
+        if (usuario.perfil === 'admin') {
+          window.location.href = '?page=dashboard';
+        } else if (usuario.perfil === 'chefia') {
+          window.location.href = '?page=painel';
+        } else {
+          window.location.href = '?page=formulario';
+        }
+      }
+    };
+  </script>
+</body>
+</html>
+

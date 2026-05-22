@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Aprovações</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f3f4f6;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header h1 { font-size: 20px; }
+    
+    .nav {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .nav a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      opacity: 0.8;
+    }
+    
+    .nav a:hover, .nav a.active {
+      background: rgba(255,255,255,0.2);
+      opacity: 1;
+    }
+    
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .btn-logout {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+    
+    .filters {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .filters select, .filters input {
+      padding: 10px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .stat-card h3 {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    
+    .stat-card .value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      background: white;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    
+    .tab {
+      padding: 12px 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 6px;
+      font-weight: 500;
+      color: #6b7280;
+    }
+    
+    .tab.active {
+      background: #667eea;
+      color: white;
+    }
+    
+    .pedido-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      border-left: 4px solid #e5e7eb;
+    }
+    
+    .pedido-card.pendente { border-left-color: #f59e0b; }
+    .pedido-card.aprovado_chefia { border-left-color: #3b82f6; }
+    .pedido-card.aprovado_admin { border-left-color: #10b981; }
+    .pedido-card.recusado { border-left-color: #ef4444; }
+    
+    .pedido-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    
+    .pedido-info h3 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+    
+    .pedido-info p {
+      color: #6b7280;
+      font-size: 14px;
+    }
+    
+    .status-badge {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .badge-pendente { background: #fef3c7; color: #92400e; }
+    .badge-aprovado_chefia { background: #dbeafe; color: #1e40af; }
+    .badge-aprovado_admin { background: #d1fae5; color: #065f46; }
+    .badge-recusado { background: #fee2e2; color: #991b1b; }
+    
+    .periodos-list {
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+    
+    .periodo-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .periodo-item:last-child { border-bottom: none; }
+    
+    .conflito-warning {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    
+    .pedido-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal.active { display: flex; }
+    
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+    }
+    
+    .modal-content h3 {
+      margin-bottom: 20px;
+    }
+    
+    .modal-content textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      resize: vertical;
+      min-height: 100px;
+      margin-bottom: 20px;
+    }
+    
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9ca3af;
+    }
+    
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ffffff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+    }
+    
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    .admin-only { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🏥 Painel de Aprovações</h1>
+    <div class="nav">
+      <a href="?page=painel" class="active">Aprovações</a>
+      <a href="?page=dashboard">Dashboard</a>
+      <a href="?page=cadastros" class="admin-only">Cadastros</a>
+    </div>
+    <div class="header-user">
+      <span id="userName"></span>
+      <button class="btn-logout" onclick="logout()">Sair</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="filters">
+      <select id="filtroAno" onchange="carregarPedidos()">
+        <option value="">Todos os anos</option>
+      </select>
+      
+      <select id="filtroSetor" class="admin-only" onchange="carregarPedidos()">
+        <option value="">Todos os setores</option>
+      </select>
+      
+      <input type="text" id="filtroBusca" placeholder="Buscar funcionário...">
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <h3>Pendentes Chefia</h3>
+        <div class="value" id="statPendentes">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Pendentes Admin</h3>
+        <div class="value" id="statPendentesAdmin">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Aprovados</h3>
+        <div class="value" id="statAprovados">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Total</h3>
+        <div class="value" id="statTotal">0</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('pendentes')">
+        Pendentes (<span id="countPendentes">0</span>)
+      </button>
+      <button class="tab" onclick="switchTab('aprovados')">
+        Aprovados/Recusados
+      </button>
+    </div>
+
+    <div id="listaPedidos">
+      <div class="empty-state">Carregando...</div>
+    </div>
+  </div>
+
+  <!-- Modal de Ação -->
+  <div class="modal" id="modalAcao">
+    <div class="modal-content">
+      <h3 id="modalTitle">Aprovar Pedido</h3>
+      <textarea id="observacao" placeholder="Observações (opcional)"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+        <button class="btn btn-primary" id="btnConfirmar" onclick="confirmarAcao()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var usuario = null;
+    var token = null;
+    var pedidos = [];
+    var abaAtual = 'pendentes';
+    var acaoPendente = null;
+    var pedidoSelecionado = null;
+    
+    function init() {
+      token = localStorage.getItem('ferias_token');
+      var usuarioStr = localStorage.getItem('ferias_usuario');
+      
+      if (!token || !usuarioStr) {
+        window.location.href = '?page=login';
+        return;
+      }
+      
+      usuario = JSON.parse(usuarioStr);
+      document.getElementById('userName').textContent = usuario.nome;
+      
+      // Mostrar elementos de admin
+      if (usuario.perfil === 'admin') {
+        document.querySelectorAll('.admin-only').forEach(function(el) {
+          el.style.display = 'block';
+        });
+      }
+      
+      carregarAnos();
+      carregarSetores();
+      carregarPedidos();
+    }
+    
+    function carregarAnos() {
+      var anoAtual = new Date().getFullYear();
+      var select = document.getElementById('filtroAno');
+      select.innerHTML = '<option value="">Todos os anos</option>' +
+        '<option value="' + anoAtual + '">' + anoAtual + '</option>' +
+        '<option value="' + (anoAtual + 1) + '">' + (anoAtual + 1) + '</option>';
+    }
+    
+    function carregarSetores() {
+      if (usuario.perfil !== 'admin') return;
+      
+      google.script.run
+        .withSuccessHandler(function(setores) {
+          var select = document.getElementById('filtroSetor');
+          setores.forEach(function(s) {
+            select.innerHTML += '<option value="' + s.id + '">' + s.nome + '</option>';
+          });
+        })
+        .listarSetores(token, true);
+    }
+    
+    function carregarPedidos() {
+      var ano = document.getElementById('filtroAno').value;
+      var setorId = usuario.perfil === 'admin' 
+        ? document.getElementById('filtroSetor').value 
+        : usuario.setorId;
+      
+      if (usuario.perfil === 'admin') {
+        google.script.run
+          .withSuccessHandler(processarPedidos)
+          .listarTodasFerias({ ano: ano, setorId: setorId || null }, token);
+      } else {
+        google.script.run
+          .withSuccessHandler(processarPedidos)
+          .listarFeriasPorSetor(setorId, ano, token);
+      }
+    }
+    
+    function processarPedidos(data) {
+      pedidos = data;
+      atualizarStats();
+      renderizarPedidos();
+    }
+    
+    function atualizarStats() {
+      var pendentes = 0, pendentesAdmin = 0, aprovados = 0;
+      
+      pedidos.forEach(function(p) {
+        if (p.status === 'pendente') pendentes++;
+        if (p.status === 'aprovado_chefia') pendentesAdmin++;
+        if (p.status === 'aprovado_admin') aprovados++;
+      });
+      
+      document.getElementById('statPendentes').textContent = pendentes;
+      document.getElementById('statPendentesAdmin').textContent = pendentesAdmin;
+      document.getElementById('statAprovados').textContent = aprovados;
+      document.getElementById('statTotal').textContent = pedidos.length;
+      document.getElementById('countPendentes').textContent = pendentes + pendentesAdmin;
+    }
+    
+    function switchTab(tab) {
+      abaAtual = tab;
+      document.querySelectorAll('.tab').forEach(function(t) {
+        t.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      renderizarPedidos();
+    }
+    
+    function renderizarPedidos() {
+      var container = document.getElementById('listaPedidos');
+      var filtrados = pedidos;
+      
+      // Filtrar por aba
+      if (abaAtual === 'pendentes') {
+        filtrados = pedidos.filter(function(p) {
+          return p.status === 'pendente' || p.status === 'aprovado_chefia';
+        });
+      } else {
+        filtrados = pedidos.filter(function(p) {
+          return p.status === 'aprovado_admin' || p.status === 'recusado';
+        });
+      }
+      
+      // Filtrar por busca
+      var busca = document.getElementById('filtroBusca').value.toLowerCase();
+      if (busca) {
+        filtrados = filtrados.filter(function(p) {
+          return p.funcionarioNome.toLowerCase().includes(busca);
+        });
+      }
+      
+      if (filtrados.length === 0) {
+        container.innerHTML = '<div class="empty-state">Nenhum pedido encontrado</div>';
+        return;
+      }
+      
+      var html = '';
+      filtrados.forEach(function(p) {
+        html += renderizarPedidoCard(p);
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    function renderizarPedidoCard(p) {
+      var podeAprovar = false;
+      var podeRecusar = false;
+      
+      if (p.status === 'pendente' && usuario.perfil === 'chefia') {
+        podeAprovar = true;
+        podeRecusar = true;
+      }
+      if (p.status === 'aprovado_chefia' && usuario.perfil === 'admin') {
+        podeAprovar = true;
+        podeRecusar = true;
+      }
+      if (p.status === 'pendente' && usuario.perfil === 'admin') {
+        podeAprovar = true;
+        podeRecusar = true;
+      }
+      
+      var html = '<div class="pedido-card ' + p.status + '">';
+      
+      html += '<div class="pedido-header">';
+      html += '<div class="pedido-info">';
+      html += '<h3>' + p.funcionarioNome + '</h3>';
+      html += '<p>' + p.funcionarioMatricula + ' · ' + p.setor + ' · Ano: ' + p.ano + '</p>';
+      html += '</div>';
+      html += '<span class="status-badge badge-' + p.status + '">' + formatarStatus(p.status) + '</span>';
+      html += '</div>';
+      
+      html += '<div class="periodos-list">';
+      p.periodos.forEach(function(per) {
+        html += '<div class="periodo-item">';
+        html += '<span>Período ' + per.numero + ': ' + formatarData(per.dataInicio) + ' a ' + formatarData(per.dataFim) + '</span>';
+        html += '<span>' + per.dias + ' dias úteis</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+      
+      if (p.conflitosQuinzena && p.conflitosQuinzena.length > 0) {
+        html += '<div class="conflito-warning">⚠️ ' + p.conflitosQuinzena.join('; ') + '</div>';
+      }
+      
+      if (podeAprovar || podeRecusar) {
+        html += '<div class="pedido-actions">';
+        if (podeAprovar) {
+          html += '<button class="btn btn-success" onclick="abrirModal(\\'aprovar\\', ' + JSON.stringify(p.id) + ')">✓ Aprovar</button>';
+        }
+        if (podeRecusar) {
+          html += '<button class="btn btn-danger" onclick="abrirModal(\\'recusar\\', ' + JSON.stringify(p.id) + ')">✗ Recusar</button>';
+        }
+        html += '</div>';
+      }
+      
+      html += '</div>';
+      return html;
+    }
+    
+    function formatarStatus(status) {
+      var map = {
+        'pendente': 'Pendente',
+        'aprovado_chefia': 'Aprovado Chefia',
+        'aprovado_admin': 'Aprovado',
+        'recusado': 'Recusado'
+      };
+      return map[status] || status;
+    }
+    
+    function formatarData(dataStr) {
+      if (!dataStr) return '';
+      return new Date(dataStr).toLocaleDateString('pt-BR');
+    }
+    
+    function abrirModal(acao, pedidoId) {
+      acaoPendente = acao;
+      pedidoSelecionado = pedidoId;
+      
+      document.getElementById('modalTitle').textContent = 
+        acao === 'aprovar' ? 'Aprovar Pedido' : 'Recusar Pedido';
+      
+      var btn = document.getElementById('btnConfirmar');
+      btn.className = acao === 'aprovar' ? 'btn btn-success' : 'btn btn-danger';
+      btn.textContent = acao === 'aprovar' ? 'Confirmar Aprovação' : 'Confirmar Recusa';
+      
+      document.getElementById('modalAcao').classList.add('active');
+    }
+    
+    function fecharModal() {
+      document.getElementById('modalAcao').classList.remove('active');
+      document.getElementById('observacao').value = '';
+      acaoPendente = null;
+      pedidoSelecionado = null;
+    }
+    
+    function confirmarAcao() {
+      var obs = document.getElementById('observacao').value;
+      var btn = document.getElementById('btnConfirmar');
+      
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Processando...';
+      
+      var fn;
+      if (acaoPendente === 'aprovar') {
+        if (usuario.perfil === 'chefia') {
+          fn = 'aprovarPedidoChefia';
+        } else {
+          fn = 'aprovarPedidoAdmin';
+        }
+      } else {
+        if (usuario.perfil === 'chefia') {
+          fn = 'recusarPedidoChefia';
+        } else {
+          fn = 'recusarPedidoAdmin';
+        }
+      }
+      
+      google.script.run
+        .withSuccessHandler(function() {
+          btn.disabled = false;
+          btn.textContent = acaoPendente === 'aprovar' ? 'Confirmar Aprovação' : 'Confirmar Recusa';
+          fecharModal();
+          carregarPedidos();
+        })
+        .withFailureHandler(function(error) {
+          btn.disabled = false;
+          btn.textContent = acaoPendente === 'aprovar' ? 'Confirmar Aprovação' : 'Confirmar Recusa';
+          alert(error.message);
+        })
+        [fn](pedidoSelecionado, obs, token);
+    }
+    
+    function logout() {
+      google.script.run.logout(token);
+      localStorage.removeItem('ferias_token');
+      localStorage.removeItem('ferias_usuario');
+      window.location.href = '?page=login';
+    }
+    
+    window.onload = init;
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitar Férias</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f3f4f6;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header h1 { font-size: 20px; }
+    
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .btn-logout {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+    
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 20px;
+      color: #1f2937;
+    }
+    
+    .info-box {
+      background: #eef2ff;
+      border-left: 4px solid #667eea;
+      padding: 16px;
+      border-radius: 6px;
+      margin-bottom: 24px;
+    }
+    
+    .info-box p {
+      font-size: 14px;
+      color: #4b5563;
+      line-height: 1.6;
+    }
+    
+    .periodo-section {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    
+    .periodo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .periodo-header h3 {
+      font-size: 16px;
+      color: #374151;
+    }
+    
+    .periodo-badge {
+      background: #667eea;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .dias-info {
+      background: #ecfdf5;
+      color: #065f46;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+    
+    .alert {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    .alert.success {
+      background: #d1fae5;
+      color: #065f46;
+      display: block;
+    }
+    
+    .alert.error {
+      background: #fee2e2;
+      color: #991b1b;
+      display: block;
+    }
+    
+    .alert.warning {
+      background: #fef3c7;
+      color: #92400e;
+      display: block;
+    }
+    
+    .meus-pedidos {
+      margin-top: 30px;
+    }
+    
+    .pedido-item {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    
+    .pedido-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .status-pendente { background: #fef3c7; color: #92400e; }
+    .status-aprovado_chefia { background: #dbeafe; color: #1e40af; }
+    .status-aprovado_admin { background: #d1fae5; color: #065f46; }
+    .status-recusado { background: #fee2e2; color: #991b1b; }
+    
+    .periodos-list {
+      font-size: 14px;
+      color: #4b5563;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #9ca3af;
+    }
+    
+    .ano-selector {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .ano-selector select {
+      padding: 10px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      .actions .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🏥 Sistema de Férias</h1>
+    <div class="header-user">
+      <span id="userName"></span>
+      <button class="btn-logout" onclick="logout()">Sair</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="alert"></div>
+    
+    <div class="card">
+      <h2>📋 Nova Solicitação de Férias</h2>
+      
+      <div class="info-box">
+        <p><strong>Informações importantes:</strong></p>
+        <p>• Você pode dividir suas férias em até 3 períodos</p>
+        <p>• Mínimo de 15 dias de antecedência para solicitar</p>
+        <p>• Total máximo de 30 dias úteis</p>
+      </div>
+      
+      <div class="ano-selector">
+        <label>Ano de referência:</label>
+        <select id="ano" onchange="carregarPedidoExistente()">
+          <option value="">Selecione...</option>
+        </select>
+      </div>
+      
+      <form id="formFerias">
+        <div id="periodosContainer">
+          <!-- Período 1 -->
+          <div class="periodo-section" data-periodo="1">
+            <div class="periodo-header">
+              <h3>Período 1</h3>
+              <span class="periodo-badge">Obrigatório</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Data de Início *</label>
+                <input type="date" name="inicio1" required onchange="calcularDias(1)">
+              </div>
+              <div class="form-group">
+                <label>Data de Término *</label>
+                <input type="date" name="fim1" required onchange="calcularDias(1)">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Observações</label>
+              <textarea name="obs1" rows="2" placeholder="Opcional"></textarea>
+            </div>
+            <div class="dias-info" id="dias1">Informe as datas para calcular os diasúteis</div>
+          </div>
+          
+          <!-- Período 2 -->
+          <div class="periodo-section" data-periodo="2">
+            <div class="periodo-header">
+              <h3>Período 2</h3>
+              <span class="periodo-badge" style="background:#9ca3af;">Opcional</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Data de Início</label>
+                <input type="date" name="inicio2" onchange="calcularDias(2)">
+              </div>
+              <div class="form-group">
+                <label>Data de Término</label>
+                <input type="date" name="fim2" onchange="calcularDias(2)">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Observações</label>
+              <textarea name="obs2" rows="2" placeholder="Opcional"></textarea>
+            </div>
+            <div class="dias-info" id="dias2"></div>
+          </div>
+          
+          <!-- Período 3 -->
+          <div class="periodo-section" data-periodo="3">
+            <div class="periodo-header">
+              <h3>Período 3</h3>
+              <span class="periodo-badge" style="background:#9ca3af;">Opcional</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Data de Início</label>
+                <input type="date" name="inicio3" onchange="calcularDias(3)">
+              </div>
+              <div class="form-group">
+                <label>Data de Término</label>
+                <input type="date" name="fim3" onchange="calcularDias(3)">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Observações</label>
+              <textarea name="obs3" rows="2" placeholder="Opcional"></textarea>
+            </div>
+            <div class="dias-info" id="dias3"></div>
+          </div>
+        </div>
+        
+        <div class="dias-info" style="background:#dbeafe; color:#1e40af; margin:20px 0;">
+          <strong>Total de dias úteis: </strong><span id="totalDias">0</span>
+        </div>
+        
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" onclick="limparFormulario()">
+            Limpar
+          </button>
+          <button type="submit" class="btn btn-primary" id="btnSubmit">
+            Enviar Solicitação
+          </button>
+        </div>
+      </form>
+    </div>
+    
+    <div class="card meus-pedidos">
+      <h2>📋 Minhas Solicitações</h2>
+      <div id="listaPedidos">
+        <div class="empty-state">
+          Carregando...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var usuario = null;
+    var token = null;
+    var pedidoAtual = null;
+    
+    function init() {
+      token = localStorage.getItem('ferias_token');
+      var usuarioStr = localStorage.getItem('ferias_usuario');
+      
+      if (!token || !usuarioStr) {
+        window.location.href = '?page=login';
+        return;
+      }
+      
+      usuario = JSON.parse(usuarioStr);
+      document.getElementById('userName').textContent = usuario.nome;
+      
+      carregarAnos();
+      carregarMeusPedidos();
+    }
+    
+    function carregarAnos() {
+      var anoAtual = new Date().getFullYear();
+      var select = document.getElementById('ano');
+      
+      select.innerHTML = 
+        '<option value="' + anoAtual + '">' + anoAtual + '</option>' +
+        '<option value="' + (anoAtual + 1) + '">' + (anoAtual + 1) + '</option>';
+      
+      select.value = anoAtual;
+    }
+    
+    function calcularDias(periodo) {
+      var inicio = document.querySelector('[name="inicio' + periodo + '"]').value;
+      var fim = document.querySelector('[name="fim' + periodo + '"]').value;
+      var infoDiv = document.getElementById('dias' + periodo);
+      
+      if (!inicio || !fim) {
+        infoDiv.textContent = '';
+        calcularTotal();
+        return;
+      }
+      
+      var d1 = new Date(inicio);
+      var d2 = new Date(fim);
+      
+      if (d2 <= d1) {
+        infoDiv.textContent = 'Data fim deve ser posterior à data início';
+        infoDiv.style.background = '#fee2e2';
+        infoDiv.style.color = '#991b1b';
+        return;
+      }
+      
+      // Calcular dias úteis
+      var dias = 0;
+      var atual = new Date(d1);
+      while (atual <= d2) {
+        var diaSemana = atual.getDay();
+        if (diaSemana !== 0 && diaSemana !== 6) dias++;
+        atual.setDate(atual.getDate() + 1);
+      }
+      
+      infoDiv.textContent = dias + ' dias úteis';
+      infoDiv.style.background = '#ecfdf5';
+      infoDiv.style.color = '#065f46';
+      
+      calcularTotal();
+    }
+    
+    function calcularTotal() {
+      var total = 0;
+      for (var i = 1; i <= 3; i++) {
+        var info = document.getElementById('dias' + i).textContent;
+        var match = info.match(/(\d+)/);
+        if (match) total += parseInt(match[1]);
+      }
+      document.getElementById('totalDias').textContent = total;
+    }
+    
+    function carregarPedidoExistente() {
+      var ano = document.getElementById('ano').value;
+      if (!ano) return;
+      
+      google.script.run
+        .withSuccessHandler(function(pedido) {
+          if (pedido) {
+            pedidoAtual = pedido;
+            preencherFormulario(pedido);
+          } else {
+            limparFormulario();
+          }
+        })
+        .buscarPedidoFuncionarioAno(usuario.id, parseInt(ano));
+    }
+    
+    function preencherFormulario(pedido) {
+      pedido.periodos.forEach(function(p, idx) {
+        var num = idx + 1;
+        document.querySelector('[name="inicio' + num + '"]').value = p.dataInicio;
+        document.querySelector('[name="fim' + num + '"]').value = p.dataFim;
+        document.querySelector('[name="obs' + num + '"]').value = p.observacao || '';
+        calcularDias(num);
+      });
+      
+      if (pedido.conflitosQuinzena && pedido.conflitosQuinzena.length > 0) {
+        showAlert('Atenção: Existem conflitos de quinzena detectados', 'warning');
+      }
+    }
+    
+    function limparFormulario() {
+      document.getElementById('formFerias').reset();
+      document.querySelectorAll('.dias-info').forEach(function(el) {
+        if (el.id !== 'dias1') el.textContent = '';
+      });
+      document.getElementById('totalDias').textContent = '0';
+      pedidoAtual = null;
+    }
+    
+    document.getElementById('formFerias').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      var ano = document.getElementById('ano').value;
+      if (!ano) {
+        showAlert('Selecione o ano', 'error');
+        return;
+      }
+      
+      var periodos = [];
+      
+      for (var i = 1; i <= 3; i++) {
+        var inicio = document.querySelector('[name="inicio' + i + '"]').value;
+        var fim = document.querySelector('[name="fim' + i + '"]').value;
+        var obs = document.querySelector('[name="obs' + i + '"]').value;
+        
+        if (inicio && fim) {
+          periodos.push({
+            dataInicio: inicio,
+            dataFim: fim,
+            observacao: obs
+          });
+        }
+      }
+      
+      if (periodos.length === 0) {
+        showAlert('Informe pelo menos um período', 'error');
+        return;
+      }
+      
+      var dados = {
+        funcionarioId: usuario.id,
+        ano: parseInt(ano),
+        periodos: periodos
+      };
+      
+      setLoading(true);
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          setLoading(false);
+          showAlert(result.mensagem, 'success');
+          carregarMeusPedidos();
+        })
+        .withFailureHandler(function(error) {
+          setLoading(false);
+          showAlert(error.message, 'error');
+        })
+        .enviarRespostasFerias(dados, token);
+    });
+    
+    function carregarMeusPedidos() {
+      google.script.run
+        .withSuccessHandler(function(pedidos) {
+          renderizarPedidos(pedidos);
+        })
+        .withFailureHandler(function() {
+          document.getElementById('listaPedidos').innerHTML = 
+            '<div class="empty-state">Erro ao carregar pedidos</div>';
+        })
+        .listarFeriasFuncionario(usuario.id, token);
+    }
+    
+    function renderizarPedidos(pedidos) {
+      var container = document.getElementById('listaPedidos');
+      
+      if (pedidos.length === 0) {
+        container.innerHTML = '<div class="empty-state">Nenhuma solicitação encontrada</div>';
+        return;
+      }
+      
+      var html = '';
+      pedidos.forEach(function(p) {
+        var periodosText = p.periodos.map(function(per) {
+          return formatarData(per.dataInicio) + ' a ' + formatarData(per.dataFim);
+        }).join('<br>');
+        
+        html += '<div class="pedido-item">';
+        html += '<div class="pedido-header">';
+        html += '<span><strong>Ano: ' + p.ano + '</strong></span>';
+        html += '<span class="status-badge status-' + p.status + '">' + formatarStatus(p.status) + '</span>';
+        html += '</div>';
+        html += '<div class="periodos-list">' + periodosText + '</div>';
+        
+        if (p.status === 'pendente') {
+          html += '<button class="btn btn-danger" style="margin-top:12px;" ' +
+                   'onclick="cancelarPedido(\u0027' + p.id + '\u0027)">Cancelar</button>';
+        }
+        
+        html += '</div>';
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    function cancelarPedido(id) {
+      if (!confirm('Tem certeza que deseja cancelar este pedido?')) return;
+      
+      google.script.run
+        .withSuccessHandler(function() {
+          showAlert('Pedido cancelado', 'success');
+          carregarMeusPedidos();
+        })
+        .withFailureHandler(function(error) {
+          showAlert(error.message, 'error');
+        })
+        .cancelarFerias(id, 'Cancelado pelo funcionário', token);
+    }
+    
+    function formatarData(dataStr) {
+      if (!dataStr) return '';
+      var d = new Date(dataStr);
+      return d.toLocaleDateString('pt-BR');
+    }
+    
+    function formatarStatus(status) {
+      var map = {
+        'pendente': 'Pendente',
+        'aprovado_chefia': 'Aprovado Chefia',
+        'aprovado_admin': 'Aprovado',
+        'recusado': 'Recusado',
+        'cancelado': 'Cancelado'
+      };
+      return map[status] || status;
+    }
+    
+    function showAlert(msg, type) {
+      var alert = document.getElementById('alert');
+      alert.className = 'alert ' + type;
+      alert.textContent = msg;
+      setTimeout(function() { alert.className = 'alert'; }, 5000);
+    }
+    
+    function setLoading(loading) {
+      var btn = document.getElementById('btnSubmit');
+      btn.disabled = loading;
+      btn.textContent = loading ? 'Enviando...' : 'Enviar Solicitação';
+    }
+    
+    function logout() {
+      google.script.run.logout(token);
+      localStorage.removeItem('ferias_token');
+      localStorage.removeItem('ferias_usuario');
+      window.location.href = '?page=login';
+    }
+    
+    window.onload = init;
+  </script>
+</body>
+</html>
+
